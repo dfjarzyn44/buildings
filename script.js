@@ -1037,10 +1037,9 @@ async function exportComparison() {
     'capture-export-area'
   );
 
-  const wrapper = document.getElementById('stageWrapper');
   const button = document.getElementById('exportBtn');
 
-  if (!area || !wrapper) return;
+  if (!area) return;
 
   if (typeof html2canvas !== 'function') {
     alert(
@@ -1050,6 +1049,8 @@ async function exportComparison() {
     return;
   }
 
+  // Avoid exporting the fullscreen viewport/pan state.
+  // Restore the normal canvas layout before capturing.
   if (isFullscreen) {
     toggleFullscreen();
 
@@ -1067,21 +1068,11 @@ async function exportComparison() {
     button.textContent = 'Preparing image...';
   }
 
-  const originalAreaWidth = area.style.width;
-  const originalWrapperWidth = wrapper.style.width;
-  const originalWrapperHeight = wrapper.style.height;
-
   try {
+    // Make sure the table reflects the current checkbox state.
     renderComparisonTable();
 
-    // Use the same export width regardless of phone orientation.
-    // This prevents portrait mode from producing a smaller image.
-    area.style.width = '800px';
-    wrapper.style.width = '800px';
-
-    // Recalculate the canvas at the fixed export width.
-    fitToStage();
-
+    // Wait for layout and visible thumbnails to settle.
     await new Promise(resolve => {
       requestAnimationFrame(() => {
         requestAnimationFrame(resolve);
@@ -1090,13 +1081,16 @@ async function exportComparison() {
 
     const canvas = await html2canvas(area, {
       backgroundColor: '#ffffff',
-      scale: 2.25,
+      scale: 2,
       useCORS: true,
       allowTaint: false,
       logging: false,
-      width: 800,
+      width: area.clientWidth,
       height: area.scrollHeight,
-      windowWidth: 800,
+      windowWidth: Math.max(
+        document.documentElement.clientWidth,
+        area.clientWidth
+      ),
       scrollX: 0,
       scrollY: 0,
       ignoreElements: element => {
@@ -1123,13 +1117,6 @@ async function exportComparison() {
     );
 
   } finally {
-    // Restore the original responsive layout after export.
-    area.style.width = originalAreaWidth;
-    wrapper.style.width = originalWrapperWidth;
-    wrapper.style.height = originalWrapperHeight;
-
-    fitToStage();
-
     isExporting = false;
 
     if (button) {
