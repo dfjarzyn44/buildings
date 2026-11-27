@@ -1,4 +1,3 @@
-
 const PIXELS_PER_METER = 10;
 const MIN_SCREEN_PADDING = 55;
 
@@ -1038,9 +1037,10 @@ async function exportComparison() {
     'capture-export-area'
   );
 
+  const wrapper = document.getElementById('stageWrapper');
   const button = document.getElementById('exportBtn');
 
-  if (!area) return;
+  if (!area || !wrapper) return;
 
   if (typeof html2canvas !== 'function') {
     alert(
@@ -1050,8 +1050,6 @@ async function exportComparison() {
     return;
   }
 
-  // Avoid exporting the fullscreen viewport/pan state.
-  // Restore the normal canvas layout before capturing.
   if (isFullscreen) {
     toggleFullscreen();
 
@@ -1069,11 +1067,21 @@ async function exportComparison() {
     button.textContent = 'Preparing image...';
   }
 
+  const originalAreaWidth = area.style.width;
+  const originalWrapperWidth = wrapper.style.width;
+  const originalWrapperHeight = wrapper.style.height;
+
   try {
-    // Make sure the table reflects the current checkbox state.
     renderComparisonTable();
 
-    // Wait for layout and visible thumbnails to settle.
+    // Use the same export width regardless of phone orientation.
+    // This prevents portrait mode from producing a smaller image.
+    area.style.width = '800px';
+    wrapper.style.width = '800px';
+
+    // Recalculate the canvas at the fixed export width.
+    fitToStage();
+
     await new Promise(resolve => {
       requestAnimationFrame(() => {
         requestAnimationFrame(resolve);
@@ -1082,16 +1090,13 @@ async function exportComparison() {
 
     const canvas = await html2canvas(area, {
       backgroundColor: '#ffffff',
-      scale: 2,
+      scale: 2.25,
       useCORS: true,
       allowTaint: false,
       logging: false,
-      width: area.clientWidth,
+      width: 800,
       height: area.scrollHeight,
-      windowWidth: Math.max(
-        document.documentElement.clientWidth,
-        area.clientWidth
-      ),
+      windowWidth: 800,
       scrollX: 0,
       scrollY: 0,
       ignoreElements: element => {
@@ -1118,6 +1123,13 @@ async function exportComparison() {
     );
 
   } finally {
+    // Restore the original responsive layout after export.
+    area.style.width = originalAreaWidth;
+    wrapper.style.width = originalWrapperWidth;
+    wrapper.style.height = originalWrapperHeight;
+
+    fitToStage();
+
     isExporting = false;
 
     if (button) {
