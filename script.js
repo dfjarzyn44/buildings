@@ -35,6 +35,7 @@ function getBuildingHeight(img) {
     ((img.naturalHeight || 0) * scale);
 }
 
+
 function getMaxBuildingHeight() {
   const images = Array.from(
     document.querySelectorAll('#stage .building-item img')
@@ -163,9 +164,6 @@ function updateStageHeight() {
     stage.style.height = EMPTY_CANVAS_HEIGHT + 'px';
 
   } else {
-    // The canvas height depends only on the buildings.
-    // The table never participates in these calculations.
-
     const targetHeight =
       maxHeight * (1 + CANVAS_TOP_MARGIN);
 
@@ -277,9 +275,6 @@ function fitToStage() {
   const wrapperW = wrapper.clientWidth || 1;
   const wrapperH = wrapper.clientHeight || EMPTY_CANVAS_HEIGHT;
 
-  // Fit the canvas using its own dimensions.
-  // Table visibility does not affect zoom or building positions.
-
   for (let i = 0; i < 8; i++) {
     currentZoom = zoom;
 
@@ -344,8 +339,6 @@ function fitToStage() {
 function initInteractions() {
   const wrapper = document.getElementById('stageWrapper');
 
-  /* SHOW DETAILS */
-
   const detailsCheckbox =
     document.getElementById('showDetailsCheckbox');
 
@@ -354,8 +347,6 @@ function initInteractions() {
       renderComparisonTable();
     });
   }
-
-  /* GRID */
 
   const gridCheckbox =
     document.getElementById('showGridCheckbox');
@@ -870,6 +861,7 @@ function setupFilters() {
     ?.addEventListener('input', filterData);
 }
 
+
 function filterData() {
   const search = (
     document.getElementById('searchInput')?.value || ''
@@ -894,8 +886,6 @@ function getTableHeight(building) {
     return 'N/A';
   }
 
-  // The JSON stores metric and imperial values together.
-  // Take the first value from each side of the slash.
   const parts = raw.split('/');
 
   const metric = parts[0]?.trim() || '';
@@ -969,7 +959,6 @@ function renderComparisonTable() {
 
   if (!checkbox.checked) return;
 
-  // Use the order in which the buildings appear on the canvas.
   const selectedNames = Array.from(
     document.querySelectorAll('#stage .building-item')
   ).map(item => item.dataset.name);
@@ -982,8 +971,6 @@ function renderComparisonTable() {
     if (!building) return;
 
     const row = document.createElement('tr');
-
-    /* Thumbnail and name */
 
     const buildingCell = document.createElement('td');
     buildingCell.className = 'building-cell';
@@ -1006,14 +993,10 @@ function renderComparisonTable() {
     buildingCell.appendChild(thumbnail);
     buildingCell.appendChild(nameElement);
 
-    /* Height */
-
     const heightCell = document.createElement('td');
 
     heightCell.className = 'table-height';
     heightCell.textContent = getTableHeight(building);
-
-    /* Year */
 
     const yearCell = document.createElement('td');
 
@@ -1033,10 +1016,7 @@ function renderComparisonTable() {
 async function exportComparison() {
   if (isExporting) return;
 
-  const area = document.getElementById(
-    'capture-export-area'
-  );
-
+  const area = document.getElementById('capture-export-area');
   const button = document.getElementById('exportBtn');
 
   if (!area) return;
@@ -1049,18 +1029,6 @@ async function exportComparison() {
     return;
   }
 
-  // Avoid exporting the fullscreen viewport/pan state.
-  // Restore the normal canvas layout before capturing.
-  if (isFullscreen) {
-    toggleFullscreen();
-
-    await new Promise(resolve => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resolve);
-      });
-    });
-  }
-
   isExporting = true;
 
   if (button) {
@@ -1068,35 +1036,253 @@ async function exportComparison() {
     button.textContent = 'Preparing image...';
   }
 
+  const EXPORT_VIEWPORT_WIDTH = 1600;
+  const EXPORT_IMAGE_WIDTH = 1800;
+  const EXPORT_SCALE = EXPORT_IMAGE_WIDTH / EXPORT_VIEWPORT_WIDTH;
+
+  let exportCopy = null;
+
   try {
-    // Make sure the table reflects the current checkbox state.
     renderComparisonTable();
 
-    // Wait for layout and visible thumbnails to settle.
-    await new Promise(resolve => {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(resolve);
+    exportCopy = area.cloneNode(true);
+    exportCopy.setAttribute('data-export-copy', 'true');
+
+    exportCopy.style.width = EXPORT_VIEWPORT_WIDTH + 'px';
+    exportCopy.style.minWidth = EXPORT_VIEWPORT_WIDTH + 'px';
+    exportCopy.style.maxWidth = 'none';
+    exportCopy.style.position = 'fixed';
+    exportCopy.style.left = '0';
+    exportCopy.style.top = '0';
+    exportCopy.style.zIndex = '-1';
+    exportCopy.style.visibility = 'hidden';
+    exportCopy.style.pointerEvents = 'none';
+    exportCopy.style.background = '#ffffff';
+    exportCopy.style.margin = '0';
+
+    // Force desktop table styling only inside the export copy.
+    const exportStyle = document.createElement('style');
+
+    exportStyle.textContent = `
+      [data-export-copy="true"] #comparisonTable {
+        font-size: 13px !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable th,
+      [data-export-copy="true"] #comparisonTable td {
+        padding: 9px 8px !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable .building-column {
+        width: 52% !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable .height-column {
+        width: 28% !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable .year-column {
+        width: 20% !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable .table-building-name {
+        font-size: 13px !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable .building-cell {
+        gap: 9px !important;
+      }
+
+      [data-export-copy="true"] #comparisonTable .table-thumbnail {
+        width: 54px !important;
+        height: 40px !important;
+        flex-basis: 54px !important;
+      }
+    `;
+
+    exportCopy.appendChild(exportStyle);
+
+    document.body.appendChild(exportCopy);
+
+    const exportWrapper = exportCopy.querySelector('#stageWrapper');
+    const exportStage = exportCopy.querySelector('#stage');
+
+    if (!exportWrapper || !exportStage) {
+      throw new Error('The copied comparison canvas could not be found.');
+    }
+
+    exportWrapper.classList.remove('fullscreen');
+    exportWrapper.style.width = EXPORT_VIEWPORT_WIDTH + 'px';
+    exportWrapper.style.height = EMPTY_CANVAS_HEIGHT + 'px';
+    exportWrapper.style.position = 'relative';
+    exportWrapper.style.top = 'auto';
+    exportWrapper.style.left = 'auto';
+    exportWrapper.style.overflow = 'hidden';
+    exportWrapper.style.transition = 'none';
+
+    // Remove the copied live zoom before measuring.
+    exportStage.style.transform = 'none';
+
+    const copiedImages = Array.from(exportCopy.querySelectorAll('img'));
+
+    await Promise.all(copiedImages.map(img => {
+      if (img.complete) return Promise.resolve();
+
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
       });
+    }));
+
+    const exportItems = Array.from(
+      exportStage.querySelectorAll('.building-item')
+    );
+
+    const maxBuildingHeight = Math.max(
+      0,
+      ...exportItems.map(item => {
+        const img = item.querySelector('img');
+
+        if (!img) return 0;
+
+        return img.offsetHeight ||
+          (img.naturalHeight * Number(img.dataset.scale || 1));
+      })
+    );
+
+    if (exportItems.length && maxBuildingHeight > 0) {
+      exportStage.style.height =
+        Math.ceil(
+          maxBuildingHeight * (1 + CANVAS_TOP_MARGIN) +
+          STAGE_BORDER
+        ) + 'px';
+    } else {
+      exportStage.style.height = EMPTY_CANVAS_HEIGHT + 'px';
+    }
+
+    let exportZoom = 1;
+    let exportStageWidth = 1;
+    let exportStageHeight = 1;
+
+    // Apply the same width-fitting logic as the normal canvas,
+    // but calculate it against a virtual 1600 px screen.
+    for (let i = 0; i < 8; i++) {
+      exportStage.style.paddingLeft =
+        Math.round(55 / exportZoom) + 'px';
+
+      exportStage.style.paddingRight =
+        Math.round(10 / exportZoom) + 'px';
+
+      exportItems.forEach(item => {
+        const img = item.querySelector('img');
+
+        if (!img) return;
+
+        const height = img.offsetHeight ||
+          (img.naturalHeight * Number(img.dataset.scale || 1));
+
+        const halfMargin = Math.round((height * 0.15) / 2);
+
+        item.style.marginLeft = halfMargin + 'px';
+        item.style.marginRight = halfMargin + 'px';
+      });
+
+      exportStageWidth = exportStage.scrollWidth || 1;
+      exportStageHeight = exportStage.offsetHeight || 1;
+
+      const widthFit = Math.max(
+        0.001,
+        (EXPORT_VIEWPORT_WIDTH - 65) /
+        Math.max(1, exportStageWidth - 65 / exportZoom)
+      );
+
+      const nextZoom = Math.min(1, widthFit);
+
+      if (!Number.isFinite(nextZoom) || nextZoom <= 0) {
+        break;
+      }
+
+      if (Math.abs(nextZoom - exportZoom) < 0.0001) {
+        exportZoom = nextZoom;
+        break;
+      }
+
+      exportZoom = nextZoom;
+    }
+
+    // Final layout of the virtual canvas.
+    exportStage.style.paddingLeft =
+      Math.round(55 / exportZoom) + 'px';
+
+    exportStage.style.paddingRight =
+      Math.round(10 / exportZoom) + 'px';
+
+    exportItems.forEach(item => {
+      const img = item.querySelector('img');
+
+      if (!img) return;
+
+      const height = img.offsetHeight ||
+        (img.naturalHeight * Number(img.dataset.scale || 1));
+
+      const halfMargin = Math.round((height * 0.15) / 2);
+
+      item.style.marginLeft = halfMargin + 'px';
+      item.style.marginRight = halfMargin + 'px';
     });
 
-    const canvas = await html2canvas(area, {
+    exportStageHeight = exportStage.offsetHeight || exportStageHeight;
+
+    exportStage.querySelectorAll('.grid-label').forEach(label => {
+      label.style.transform =
+        `scale(${1 / Math.max(exportZoom, 0.001)})`;
+    });
+
+    exportStage.style.transform =
+      `translate3d(0, 0, 0) scale(${exportZoom})`;
+
+    exportWrapper.style.height =
+      Math.ceil(exportStageHeight * exportZoom) + 'px';
+
+    const tableContainer = exportCopy.querySelector(
+      '#comparisonTableContainer'
+    );
+
+    const exportHeight =
+      exportWrapper.offsetHeight +
+      (tableContainer && !tableContainer.hidden
+        ? tableContainer.scrollHeight
+        : 0);
+
+    const canvas = await html2canvas(exportCopy, {
       backgroundColor: '#ffffff',
-      scale: 2,
+      scale: EXPORT_SCALE,
       useCORS: true,
       allowTaint: false,
       logging: false,
-      width: area.clientWidth,
-      height: area.scrollHeight,
-      windowWidth: Math.max(
-        document.documentElement.clientWidth,
-        area.clientWidth
-      ),
+      width: EXPORT_VIEWPORT_WIDTH,
+      height: exportHeight,
+      windowWidth: EXPORT_VIEWPORT_WIDTH,
+      windowHeight: Math.max(1000, exportHeight),
       scrollX: 0,
       scrollY: 0,
-      ignoreElements: element => {
-        return element.classList?.contains(
-          'close-fullscreen-btn'
+
+      onclone: clonedDocument => {
+        const clonedArea = clonedDocument.querySelector(
+          '[data-export-copy="true"]'
         );
+
+        if (clonedArea) {
+          clonedArea.style.visibility = 'visible';
+          clonedArea.style.position = 'fixed';
+          clonedArea.style.left = '0';
+          clonedArea.style.top = '0';
+          clonedArea.style.zIndex = '1';
+        }
+      },
+
+      ignoreElements: element => {
+        return element.classList?.contains('close-fullscreen-btn');
       }
     });
 
@@ -1112,11 +1298,13 @@ async function exportComparison() {
   } catch (error) {
     console.error('Image export error:', error);
 
-    alert(
-      'Could not create the image. Please try again.'
-    );
+    alert('Could not create the image. Please try again.');
 
   } finally {
+    if (exportCopy && exportCopy.parentNode) {
+      exportCopy.parentNode.removeChild(exportCopy);
+    }
+
     isExporting = false;
 
     if (button) {
