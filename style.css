@@ -408,10 +408,23 @@ button:disabled {
   background: #fff;
 }
 
+#comparisonTable .table-building-info {
+  min-width: 0;
+  flex: 1;
+}
+
 #comparisonTable .table-building-name {
   min-width: 0;
   font-weight: 600;
   line-height: 1.3;
+}
+
+#comparisonTable .table-building-location {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: normal;
+  line-height: 1.3;
+  color: #777;
 }
 
 #comparisonTable .table-height {
@@ -472,6 +485,10 @@ button:disabled {
 
   #comparisonTable .table-building-name {
     font-size: 10px;
+  }
+
+  #comparisonTable .table-building-location {
+    font-size: 9px;
   }
 
   #comparisonTable .building-cell {
