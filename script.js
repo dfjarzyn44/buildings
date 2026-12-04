@@ -1,3 +1,4 @@
+
 const PIXELS_PER_METER = 10;
 const MIN_SCREEN_PADDING = 55;
 
@@ -34,7 +35,6 @@ function getBuildingHeight(img) {
   return img.offsetHeight ||
     ((img.naturalHeight || 0) * scale);
 }
-
 
 function getMaxBuildingHeight() {
   const images = Array.from(
@@ -164,6 +164,9 @@ function updateStageHeight() {
     stage.style.height = EMPTY_CANVAS_HEIGHT + 'px';
 
   } else {
+    // The canvas height depends only on the buildings.
+    // The table never participates in these calculations.
+
     const targetHeight =
       maxHeight * (1 + CANVAS_TOP_MARGIN);
 
@@ -275,6 +278,9 @@ function fitToStage() {
   const wrapperW = wrapper.clientWidth || 1;
   const wrapperH = wrapper.clientHeight || EMPTY_CANVAS_HEIGHT;
 
+  // Fit the canvas using its own dimensions.
+  // Table visibility does not affect zoom or building positions.
+
   for (let i = 0; i < 8; i++) {
     currentZoom = zoom;
 
@@ -339,6 +345,8 @@ function fitToStage() {
 function initInteractions() {
   const wrapper = document.getElementById('stageWrapper');
 
+  /* SHOW DETAILS */
+
   const detailsCheckbox =
     document.getElementById('showDetailsCheckbox');
 
@@ -347,6 +355,8 @@ function initInteractions() {
       renderComparisonTable();
     });
   }
+
+  /* GRID */
 
   const gridCheckbox =
     document.getElementById('showGridCheckbox');
@@ -861,7 +871,6 @@ function setupFilters() {
     ?.addEventListener('input', filterData);
 }
 
-
 function filterData() {
   const search = (
     document.getElementById('searchInput')?.value || ''
@@ -886,6 +895,8 @@ function getTableHeight(building) {
     return 'N/A';
   }
 
+  // The JSON stores metric and imperial values together.
+  // Take the first value from each side of the slash.
   const parts = raw.split('/');
 
   const metric = parts[0]?.trim() || '';
@@ -959,6 +970,7 @@ function renderComparisonTable() {
 
   if (!checkbox.checked) return;
 
+  // Use the order in which the buildings appear on the canvas.
   const selectedNames = Array.from(
     document.querySelectorAll('#stage .building-item')
   ).map(item => item.dataset.name);
@@ -971,6 +983,8 @@ function renderComparisonTable() {
     if (!building) return;
 
     const row = document.createElement('tr');
+
+    /* Thumbnail and building information */
 
     const buildingCell = document.createElement('td');
     buildingCell.className = 'building-cell';
@@ -985,18 +999,40 @@ function renderComparisonTable() {
       thumbnail.style.visibility = 'hidden';
     };
 
-    const nameElement = document.createElement('span');
+    const buildingInfo = document.createElement('div');
+    buildingInfo.className = 'table-building-info';
+
+    const nameElement = document.createElement('div');
 
     nameElement.className = 'table-building-name';
     nameElement.textContent = building.name;
 
+    buildingInfo.appendChild(nameElement);
+
+    const location = [building.city, building.country]
+      .filter(Boolean)
+      .join(', ');
+
+    if (location) {
+      const locationElement = document.createElement('div');
+
+      locationElement.className = 'table-building-location';
+      locationElement.textContent = location;
+
+      buildingInfo.appendChild(locationElement);
+    }
+
     buildingCell.appendChild(thumbnail);
-    buildingCell.appendChild(nameElement);
+    buildingCell.appendChild(buildingInfo);
+
+    /* Height */
 
     const heightCell = document.createElement('td');
 
     heightCell.className = 'table-height';
     heightCell.textContent = getTableHeight(building);
+
+    /* Year */
 
     const yearCell = document.createElement('td');
 
