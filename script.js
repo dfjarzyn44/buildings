@@ -1,3 +1,4 @@
+
 const PIXELS_PER_METER = 10;
 const MIN_SCREEN_PADDING = 55;
 
@@ -701,10 +702,9 @@ function renderHeightGrid() {
           ? true
           : lineNumber === 1 || lineNumber % 5 === 0;
 
-      // Keep the existing label frequency independent
-      // from the visual line style.
+      // At intervals of 100 m or more, label every line.
       const showLabel =
-        lineNumber === 1 || lineNumber % 5 === 0;
+        interval >= 100 || lineNumber === 1 || lineNumber % 5 === 0;
 
       createGridLine(
         overlay,
