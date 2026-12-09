@@ -694,13 +694,21 @@ function renderHeightGrid() {
 
       const bottomPx = meters * PIXELS_PER_METER;
 
-      const isMajor =
+      // At a 5 m interval, every 10 m line becomes solid.
+      // The new intermediate 5 m lines remain dashed.
+      const isMajor = interval === 5
+        ? meters % 10 === 0
+        : lineNumber === 1 || lineNumber % 5 === 0;
+
+      // Keep the existing label frequency independent
+      // from the visual line style.
+      const showLabel =
         lineNumber === 1 || lineNumber % 5 === 0;
 
       createGridLine(
         overlay,
         bottomPx,
-        isMajor ? `${meters}m` : null,
+        showLabel ? `${meters}m` : null,
         isMajor
       );
     }
