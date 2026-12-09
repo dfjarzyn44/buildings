@@ -742,13 +742,22 @@ function renderHeightGrid() {
       const bottomPx =
         feet * 0.3048 * PIXELS_PER_METER;
 
-      const isMajor =
-        lineNumber === 1 || lineNumber % 5 === 0;
+      // Keep the imperial grid logic consistent with metric:
+      // at 5 ft, every 10 ft line is major;
+      // at 100 ft or more, every line is major and labeled.
+      const isMajor = interval === 5
+        ? feet % 10 === 0
+        : interval >= 100
+          ? true
+          : lineNumber === 1 || lineNumber % 5 === 0;
+
+      const showLabel =
+        interval >= 100 || lineNumber === 1 || lineNumber % 5 === 0;
 
       createGridLine(
         overlay,
         bottomPx,
-        isMajor ? `${feet}ft` : null,
+        showLabel ? `${feet}ft` : null,
         isMajor
       );
     }
@@ -773,6 +782,13 @@ function createGridLine(container, bottomPx, labelText, isMajor) {
 
     label.className = 'grid-label';
     label.textContent = labelText;
+
+    // Keep labels for the highest grid lines inside the canvas.
+    // Near the top edge, place the label below the line instead of above it.
+    if (bottomPx >= container.clientHeight - 24) {
+      label.style.top = '4px';
+      label.style.bottom = 'auto';
+    }
 
     if (container.classList.contains('subtle-grid')) {
       label.style.color = '#777';
