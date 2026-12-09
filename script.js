@@ -620,6 +620,20 @@ function getGridInterval(maxValue, pixelsPerUnit, candidates) {
 }
 
 
+/* ADDITIONAL GRID INTERVAL */
+
+function getSubGridInterval(mainInterval) {
+  // Smaller main intervals already provide enough detail.
+  if (mainInterval < 50) return null;
+
+  // At 50 or 100 units, add lines every 10 units.
+  if (mainInterval <= 100) return 10;
+
+  // At larger scales, use a wider auxiliary interval.
+  return 50;
+}
+
+
 function renderHeightGrid() {
   const overlay = document.getElementById('gridOverlay');
   const checkbox = document.getElementById('showGridCheckbox');
@@ -683,6 +697,29 @@ function renderHeightGrid() {
       candidates
     );
 
+    const subInterval = getSubGridInterval(interval);
+
+    // Draw auxiliary lines first, so main lines remain visually dominant.
+    if (subInterval) {
+      for (
+        let meters = subInterval;
+        meters <= maxMeters;
+        meters += subInterval
+      ) {
+        // Do not duplicate the main grid lines.
+        if (meters % interval === 0) continue;
+
+        const bottomPx = meters * PIXELS_PER_METER;
+
+        createGridLine(
+          overlay,
+          bottomPx,
+          null,
+          false
+        );
+      }
+    }
+
     let lineNumber = 0;
 
     for (
@@ -729,6 +766,31 @@ function renderHeightGrid() {
       pixelsPerFoot,
       candidates
     );
+
+    const subInterval = getSubGridInterval(interval);
+
+    // Imperial auxiliary lines follow the same rule,
+    // using feet instead of metres.
+    if (subInterval) {
+      for (
+        let feet = subInterval;
+        feet <= maxFeet;
+        feet += subInterval
+      ) {
+        // Do not duplicate the main grid lines.
+        if (feet % interval === 0) continue;
+
+        const bottomPx =
+          feet * 0.3048 * PIXELS_PER_METER;
+
+        createGridLine(
+          overlay,
+          bottomPx,
+          null,
+          false
+        );
+      }
+    }
 
     let lineNumber = 0;
 
