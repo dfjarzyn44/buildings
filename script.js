@@ -595,16 +595,6 @@ function initInteractions() {
 
 /* HEIGHT GRID */
 
-/*
-  Selects a grid interval that keeps the lines readable on screen.
-
-  The interval is based on the actual displayed scale:
-  PIXELS_PER_METER * currentZoom.
-
-  If the selected interval would be larger than the canvas,
-  the function falls back to the largest interval that fits.
-*/
-
 function getGridInterval(maxValue, pixelsPerUnit, candidates) {
   const targetSpacing = 80;
 
@@ -638,12 +628,39 @@ function renderHeightGrid() {
 
   overlay.innerHTML = '';
 
-  if (!checkbox.checked) {
+  const stage = document.getElementById('stage');
+  const wrapper = document.getElementById('stageWrapper');
+  const buildingCount = stage
+    ? stage.querySelectorAll('.building-item').length
+    : 0;
+
+  // Empty canvas: no grid.
+  if (!checkbox.checked || !buildingCount) {
     overlay.style.display = 'none';
+    overlay.style.width = '100%';
+    overlay.classList.remove('subtle-grid');
     return;
   }
 
   overlay.style.display = 'block';
+
+  // Extend the grid across the full visible canvas width.
+  if (stage && wrapper) {
+    const visibleRightEdge =
+      (wrapper.clientWidth - Math.min(0, panX)) /
+      Math.max(currentZoom, 0.001);
+
+    overlay.style.width =
+      Math.max(stage.clientWidth, visibleRightEdge) + 'px';
+  }
+
+  // Judge the visual weight from the tallest building
+  // in the complete comparison.
+  const comparisonHeightMeters =
+    getMaxBuildingHeight() / PIXELS_PER_METER;
+
+  const subtleGrid = comparisonHeightMeters <= 50;
+  overlay.classList.toggle('subtle-grid', subtleGrid);
 
   const unit = document.querySelector(
     'input[name="gridUnit"]:checked'
@@ -748,7 +765,21 @@ function createGridLine(container, bottomPx, labelText, isMajor) {
     label.className = 'grid-label';
     label.textContent = labelText;
 
+    if (container.classList.contains('subtle-grid')) {
+      label.style.color = '#777';
+      label.style.background = 'rgba(255, 255, 255, 0.72)';
+      label.style.fontWeight = 'normal';
+    }
+
     line.appendChild(label);
+  }
+
+  if (container.classList.contains('subtle-grid')) {
+    line.style.borderTopWidth = '1px';
+    line.style.borderTopColor = isMajor
+      ? 'rgba(0, 0, 0, 0.20)'
+      : 'rgba(0, 0, 0, 0.12)';
+    line.style.borderTopStyle = isMajor ? 'solid' : 'dashed';
   }
 
   container.appendChild(line);
@@ -960,8 +991,6 @@ function getTableHeight(building) {
     return 'N/A';
   }
 
-  // The JSON stores metric and imperial values together.
-  // Take the first value from each side of the slash.
   const parts = raw.split('/');
 
   const metric = parts[0]?.trim() || '';
@@ -1035,7 +1064,6 @@ function renderComparisonTable() {
 
   if (!checkbox.checked) return;
 
-  // Use the order in which the buildings appear on the canvas.
   const selectedNames = Array.from(
     document.querySelectorAll('#stage .building-item')
   ).map(item => item.dataset.name);
@@ -1048,8 +1076,6 @@ function renderComparisonTable() {
     if (!building) return;
 
     const row = document.createElement('tr');
-
-    /* Thumbnail and building information */
 
     const buildingCell = document.createElement('td');
     buildingCell.className = 'building-cell';
@@ -1090,14 +1116,10 @@ function renderComparisonTable() {
     buildingCell.appendChild(thumbnail);
     buildingCell.appendChild(buildingInfo);
 
-    /* Height */
-
     const heightCell = document.createElement('td');
 
     heightCell.className = 'table-height';
     heightCell.textContent = getTableHeight(building);
-
-    /* Year */
 
     const yearCell = document.createElement('td');
 
@@ -1161,7 +1183,6 @@ async function exportComparison() {
     exportCopy.style.background = '#ffffff';
     exportCopy.style.margin = '0';
 
-    // Force desktop table styling only inside the export copy.
     const exportStyle = document.createElement('style');
 
     exportStyle.textContent = `
@@ -1221,7 +1242,6 @@ async function exportComparison() {
     exportWrapper.style.overflow = 'hidden';
     exportWrapper.style.transition = 'none';
 
-    // Remove the copied live zoom before measuring.
     exportStage.style.transform = 'none';
 
     const copiedImages = Array.from(exportCopy.querySelectorAll('img'));
@@ -1265,8 +1285,6 @@ async function exportComparison() {
     let exportStageWidth = 1;
     let exportStageHeight = 1;
 
-    // Apply the same width-fitting logic as the normal canvas,
-    // but calculate it against a virtual 1600 px screen.
     for (let i = 0; i < 8; i++) {
       exportStage.style.paddingLeft =
         Math.round(55 / exportZoom) + 'px';
@@ -1311,7 +1329,6 @@ async function exportComparison() {
       exportZoom = nextZoom;
     }
 
-    // Final layout of the virtual canvas.
     exportStage.style.paddingLeft =
       Math.round(55 / exportZoom) + 'px';
 
@@ -1333,6 +1350,17 @@ async function exportComparison() {
     });
 
     exportStageHeight = exportStage.offsetHeight || exportStageHeight;
+
+    const exportGridOverlay =
+      exportStage.querySelector('#gridOverlay');
+
+    if (exportGridOverlay) {
+      exportGridOverlay.style.width =
+        Math.max(
+          exportStage.clientWidth,
+          EXPORT_VIEWPORT_WIDTH / Math.max(exportZoom, 0.001)
+        ) + 'px';
+    }
 
     exportStage.querySelectorAll('.grid-label').forEach(label => {
       label.style.transform =
