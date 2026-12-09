@@ -241,6 +241,9 @@ function applyTransform() {
 
     updateBuildingUI();
 
+    // Recalculate grid spacing whenever the zoom changes.
+    renderHeightGrid();
+
     ticking = false;
   });
 }
@@ -592,6 +595,41 @@ function initInteractions() {
 
 /* HEIGHT GRID */
 
+/*
+  Selects a grid interval that keeps the lines readable on screen.
+
+  The interval is based on the actual displayed scale:
+  PIXELS_PER_METER * currentZoom.
+
+  If the selected interval would be larger than the canvas,
+  the function falls back to the largest interval that fits.
+*/
+
+function getGridInterval(maxValue, pixelsPerUnit, candidates) {
+  const targetSpacing = 80;
+
+  let interval = candidates.find(value => {
+    return value * pixelsPerUnit >= targetSpacing;
+  });
+
+  if (!interval) {
+    interval = candidates[candidates.length - 1];
+  }
+
+  if (interval > maxValue) {
+    const fittingIntervals = candidates.filter(
+      value => value <= maxValue
+    );
+
+    if (fittingIntervals.length) {
+      interval = fittingIntervals[fittingIntervals.length - 1];
+    }
+  }
+
+  return interval;
+}
+
+
 function renderHeightGrid() {
   const overlay = document.getElementById('gridOverlay');
   const checkbox = document.getElementById('showGridCheckbox');
@@ -618,47 +656,74 @@ function renderHeightGrid() {
   const maxMeters = stageHeight / PIXELS_PER_METER;
 
   if (unit === 'metric') {
-    const has100 = maxMeters >= 100;
+    const candidates = [
+      1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000
+    ];
 
-    const loopMax = Math.max(
+    const interval = getGridInterval(
       maxMeters,
-      has100 ? 0 : 50
+      PIXELS_PER_METER * currentZoom,
+      candidates
     );
 
-    for (let m = 50; m <= loopMax; m += 50) {
-      const bottomPx = m * PIXELS_PER_METER;
+    let lineNumber = 0;
 
-      if (has100 && bottomPx > stageHeight) {
-        break;
-      }
+    for (
+      let meters = interval;
+      meters <= maxMeters;
+      meters += interval
+    ) {
+      lineNumber++;
 
-      const major =
-        m % 100 === 0 || (!has100 && m === 50);
+      const bottomPx = meters * PIXELS_PER_METER;
+
+      const isMajor =
+        lineNumber === 1 || lineNumber % 5 === 0;
 
       createGridLine(
         overlay,
         bottomPx,
-        major ? `${m}m` : null,
-        major
+        isMajor ? `${meters}m` : null,
+        isMajor
       );
     }
 
   } else {
     const maxFeet = maxMeters / 0.3048;
 
-    for (let ft = 100; ft <= maxFeet; ft += 100) {
+    const candidates = [
+      1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000
+    ];
+
+    const pixelsPerFoot =
+      PIXELS_PER_METER * 0.3048 * currentZoom;
+
+    const interval = getGridInterval(
+      maxFeet,
+      pixelsPerFoot,
+      candidates
+    );
+
+    let lineNumber = 0;
+
+    for (
+      let feet = interval;
+      feet <= maxFeet;
+      feet += interval
+    ) {
+      lineNumber++;
+
       const bottomPx =
-        ft * 0.3048 * PIXELS_PER_METER;
+        feet * 0.3048 * PIXELS_PER_METER;
 
-      if (bottomPx > stageHeight) break;
-
-      const major = ft % 500 === 0;
+      const isMajor =
+        lineNumber === 1 || lineNumber % 5 === 0;
 
       createGridLine(
         overlay,
         bottomPx,
-        major ? `${ft}ft` : null,
-        major
+        isMajor ? `${feet}ft` : null,
+        isMajor
       );
     }
   }
