@@ -1,4 +1,3 @@
-
 const PIXELS_PER_METER = 10;
 const MIN_SCREEN_PADDING = 55;
 
@@ -695,10 +694,12 @@ function renderHeightGrid() {
       const bottomPx = meters * PIXELS_PER_METER;
 
       // At a 5 m interval, every 10 m line becomes solid.
-      // The new intermediate 5 m lines remain dashed.
+      // At intervals of 100 m or more, every line is major.
       const isMajor = interval === 5
         ? meters % 10 === 0
-        : lineNumber === 1 || lineNumber % 5 === 0;
+        : interval >= 100
+          ? true
+          : lineNumber === 1 || lineNumber % 5 === 0;
 
       // Keep the existing label frequency independent
       // from the visual line style.
