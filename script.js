@@ -164,9 +164,6 @@ function updateStageHeight() {
     stage.style.height = EMPTY_CANVAS_HEIGHT + 'px';
 
   } else {
-    // The canvas height depends only on the buildings.
-    // The table never participates in these calculations.
-
     const targetHeight =
       maxHeight * (1 + CANVAS_TOP_MARGIN);
 
@@ -240,8 +237,6 @@ function applyTransform() {
       `translate3d(${panX}px, ${panY}px, 0) scale(${currentZoom})`;
 
     updateBuildingUI();
-
-    // Recalculate grid spacing whenever the zoom changes.
     renderHeightGrid();
 
     ticking = false;
@@ -280,9 +275,6 @@ function fitToStage() {
 
   const wrapperW = wrapper.clientWidth || 1;
   const wrapperH = wrapper.clientHeight || EMPTY_CANVAS_HEIGHT;
-
-  // Fit the canvas using its own dimensions.
-  // Table visibility does not affect zoom or building positions.
 
   for (let i = 0; i < 8; i++) {
     currentZoom = zoom;
@@ -348,8 +340,6 @@ function fitToStage() {
 function initInteractions() {
   const wrapper = document.getElementById('stageWrapper');
 
-  /* SHOW DETAILS */
-
   const detailsCheckbox =
     document.getElementById('showDetailsCheckbox');
 
@@ -358,8 +348,6 @@ function initInteractions() {
       renderComparisonTable();
     });
   }
-
-  /* GRID */
 
   const gridCheckbox =
     document.getElementById('showGridCheckbox');
@@ -595,42 +583,25 @@ function initInteractions() {
 
 /* HEIGHT GRID */
 
-function getGridInterval(maxValue, pixelsPerUnit, candidates) {
-  const targetSpacing = 80;
+function getMetricGridSettings(height) {
+  if (height <= 50) return { main: 50, auxiliary: 10 };
+  if (height <= 100) return { main: 100, auxiliary: 10 };
+  if (height <= 500) return { main: 100, auxiliary: 50 };
+  if (height <= 1000) return { main: 200, auxiliary: 100 };
+  if (height <= 2000) return { main: 500, auxiliary: 100 };
 
-  let interval = candidates.find(value => {
-    return value * pixelsPerUnit >= targetSpacing;
-  });
-
-  if (!interval) {
-    interval = candidates[candidates.length - 1];
-  }
-
-  if (interval > maxValue) {
-    const fittingIntervals = candidates.filter(
-      value => value <= maxValue
-    );
-
-    if (fittingIntervals.length) {
-      interval = fittingIntervals[fittingIntervals.length - 1];
-    }
-  }
-
-  return interval;
+  return { main: 1000, auxiliary: 200 };
 }
 
 
-/* ADDITIONAL GRID INTERVAL */
+function getImperialGridSettings(height) {
+  if (height <= 200) return { main: 50, auxiliary: 10 };
+  if (height <= 330) return { main: 100, auxiliary: 10 };
+  if (height <= 1640) return { main: 100, auxiliary: 50 };
+  if (height <= 3280) return { main: 200, auxiliary: 100 };
+  if (height <= 6560) return { main: 500, auxiliary: 100 };
 
-function getSubGridInterval(mainInterval) {
-  // Smaller main intervals already provide enough detail.
-  if (mainInterval < 50) return null;
-
-  // At 50 or 100 units, add lines every 10 units.
-  if (mainInterval <= 100) return 10;
-
-  // At larger scales, use a wider auxiliary interval.
-  return 50;
+  return { main: 1000, auxiliary: 200 };
 }
 
 
@@ -644,11 +615,11 @@ function renderHeightGrid() {
 
   const stage = document.getElementById('stage');
   const wrapper = document.getElementById('stageWrapper');
+
   const buildingCount = stage
     ? stage.querySelectorAll('.building-item').length
     : 0;
 
-  // Empty canvas: no grid.
   if (!checkbox.checked || !buildingCount) {
     overlay.style.display = 'none';
     overlay.style.width = '100%';
@@ -658,7 +629,6 @@ function renderHeightGrid() {
 
   overlay.style.display = 'block';
 
-  // Extend the grid across the full visible canvas width.
   if (stage && wrapper) {
     const visibleRightEdge =
       (wrapper.clientWidth - Math.min(0, panX)) /
@@ -668,161 +638,102 @@ function renderHeightGrid() {
       Math.max(stage.clientWidth, visibleRightEdge) + 'px';
   }
 
-  // Judge the visual weight from the tallest building
-  // in the complete comparison.
   const comparisonHeightMeters =
     getMaxBuildingHeight() / PIXELS_PER_METER;
 
-  const subtleGrid = comparisonHeightMeters <= 50;
-  overlay.classList.toggle('subtle-grid', subtleGrid);
+  overlay.classList.toggle(
+    'subtle-grid',
+    comparisonHeightMeters <= 50
+  );
 
   const unit = document.querySelector(
     'input[name="gridUnit"]:checked'
   )?.value || 'metric';
 
-  const stageHeight =
-    document.getElementById('stage')?.clientHeight ||
-    EMPTY_CANVAS_HEIGHT;
+  const stageHeightMeters =
+    (stage?.clientHeight || EMPTY_CANVAS_HEIGHT) /
+    PIXELS_PER_METER;
 
-  const maxMeters = stageHeight / PIXELS_PER_METER;
+  let mainInterval;
+  let auxiliaryInterval;
+  let maxGridValue;
+  let pixelsPerUnit;
 
   if (unit === 'metric') {
-    const candidates = [
-      1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000
-    ];
+    const settings = getMetricGridSettings(comparisonHeightMeters);
 
-    const interval = getGridInterval(
-      maxMeters,
-      PIXELS_PER_METER * currentZoom,
-      candidates
-    );
+    mainInterval = settings.main;
+    auxiliaryInterval = settings.auxiliary;
+    pixelsPerUnit = PIXELS_PER_METER;
 
-    const subInterval = getSubGridInterval(interval);
+    const desiredTop =
+      Math.ceil(comparisonHeightMeters / mainInterval) * mainInterval;
 
-    // Draw auxiliary lines first, so main lines remain visually dominant.
-    if (subInterval) {
-      for (
-        let meters = subInterval;
-        meters <= maxMeters;
-        meters += subInterval
-      ) {
-        // Do not duplicate the main grid lines.
-        if (meters % interval === 0) continue;
+    const canvasTop =
+      Math.floor(stageHeightMeters / mainInterval) * mainInterval;
 
-        const bottomPx = meters * PIXELS_PER_METER;
-
-        createGridLine(
-          overlay,
-          bottomPx,
-          null,
-          false
-        );
-      }
-    }
-
-    let lineNumber = 0;
-
-    for (
-      let meters = interval;
-      meters <= maxMeters;
-      meters += interval
-    ) {
-      lineNumber++;
-
-      const bottomPx = meters * PIXELS_PER_METER;
-
-      // At a 5 m interval, every 10 m line becomes solid.
-      // At intervals of 100 m or more, every line is major.
-      const isMajor = interval === 5
-        ? meters % 10 === 0
-        : interval >= 100
-          ? true
-          : lineNumber === 1 || lineNumber % 5 === 0;
-
-      // At intervals of 100 m or more, label every line.
-      const showLabel =
-        interval >= 100 || lineNumber === 1 || lineNumber % 5 === 0;
-
-      createGridLine(
-        overlay,
-        bottomPx,
-        showLabel ? `${meters}m` : null,
-        isMajor
-      );
-    }
+    maxGridValue = Math.min(desiredTop, canvasTop);
 
   } else {
-    const maxFeet = maxMeters / 0.3048;
+    const comparisonHeightFeet =
+      comparisonHeightMeters / 0.3048;
 
-    const candidates = [
-      1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000
-    ];
+    const stageHeightFeet =
+      stageHeightMeters / 0.3048;
 
-    const pixelsPerFoot =
-      PIXELS_PER_METER * 0.3048 * currentZoom;
+    const settings = getImperialGridSettings(comparisonHeightFeet);
 
-    const interval = getGridInterval(
-      maxFeet,
-      pixelsPerFoot,
-      candidates
+    mainInterval = settings.main;
+    auxiliaryInterval = settings.auxiliary;
+    pixelsPerUnit = 0.3048 * PIXELS_PER_METER;
+
+    const desiredTop =
+      Math.ceil(comparisonHeightFeet / mainInterval) * mainInterval;
+
+    const canvasTop =
+      Math.floor(stageHeightFeet / mainInterval) * mainInterval;
+
+    maxGridValue = Math.min(desiredTop, canvasTop);
+  }
+
+  if (!maxGridValue || maxGridValue <= 0) {
+    updateBuildingUI();
+    return;
+  }
+
+  // Auxiliary lines: thin, subtle and without labels.
+  for (
+    let value = auxiliaryInterval;
+    value <= maxGridValue;
+    value += auxiliaryInterval
+  ) {
+    if (value % mainInterval === 0) continue;
+
+    createGridLine(
+      overlay,
+      value * pixelsPerUnit,
+      null,
+      false,
+      true
     );
+  }
 
-    const subInterval = getSubGridInterval(interval);
+  // Main lines: stronger and labeled.
+  for (
+    let value = mainInterval;
+    value <= maxGridValue;
+    value += mainInterval
+  ) {
+    const label = unit === 'metric'
+      ? `${value}m`
+      : `${value}ft`;
 
-    // Imperial auxiliary lines follow the same rule,
-    // using feet instead of metres.
-    if (subInterval) {
-      for (
-        let feet = subInterval;
-        feet <= maxFeet;
-        feet += subInterval
-      ) {
-        // Do not duplicate the main grid lines.
-        if (feet % interval === 0) continue;
-
-        const bottomPx =
-          feet * 0.3048 * PIXELS_PER_METER;
-
-        createGridLine(
-          overlay,
-          bottomPx,
-          null,
-          false
-        );
-      }
-    }
-
-    let lineNumber = 0;
-
-    for (
-      let feet = interval;
-      feet <= maxFeet;
-      feet += interval
-    ) {
-      lineNumber++;
-
-      const bottomPx =
-        feet * 0.3048 * PIXELS_PER_METER;
-
-      // Keep the imperial grid logic consistent with metric:
-      // at 5 ft, every 10 ft line is major;
-      // at 100 ft or more, every line is major and labeled.
-      const isMajor = interval === 5
-        ? feet % 10 === 0
-        : interval >= 100
-          ? true
-          : lineNumber === 1 || lineNumber % 5 === 0;
-
-      const showLabel =
-        interval >= 100 || lineNumber === 1 || lineNumber % 5 === 0;
-
-      createGridLine(
-        overlay,
-        bottomPx,
-        showLabel ? `${feet}ft` : null,
-        isMajor
-      );
-    }
+    createGridLine(
+      overlay,
+      value * pixelsPerUnit,
+      label,
+      true
+    );
   }
 
   updateBuildingUI();
@@ -831,7 +742,13 @@ function renderHeightGrid() {
 
 /* CREATE GRID LINE */
 
-function createGridLine(container, bottomPx, labelText, isMajor) {
+function createGridLine(
+  container,
+  bottomPx,
+  labelText,
+  isMajor,
+  isAuxiliary = false
+) {
   const line = document.createElement('div');
 
   line.className =
@@ -839,14 +756,18 @@ function createGridLine(container, bottomPx, labelText, isMajor) {
 
   line.style.bottom = `${bottomPx}px`;
 
+  if (isAuxiliary) {
+    line.style.borderTop =
+      '1px solid rgba(0, 0, 0, 0.10)';
+    line.style.opacity = '0.65';
+  }
+
   if (labelText) {
     const label = document.createElement('span');
 
     label.className = 'grid-label';
     label.textContent = labelText;
 
-    // Keep labels for the highest grid lines inside the canvas.
-    // Near the top edge, place the label below the line instead of above it.
     if (bottomPx >= container.clientHeight - 24) {
       label.style.top = '4px';
       label.style.bottom = 'auto';
