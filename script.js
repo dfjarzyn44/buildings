@@ -23,6 +23,7 @@ let stageDim = {
 };
 
 let addedBuildings = new Set();
+let singleBuildingLayoutActive = false;
 
 
 /* BUILDING DIMENSIONS */
@@ -160,7 +161,7 @@ function updateStageHeight() {
     '.building-item'
   ).length;
 
-  if (!count || !maxHeight) {
+  if (!count || !maxHeight || (count === 1 && !isFullscreen)) {
     stage.style.height = EMPTY_CANVAS_HEIGHT + 'px';
 
   } else {
@@ -259,6 +260,11 @@ function fitToStage() {
   }
 
   if (!items.length) {
+    if (singleBuildingLayoutActive) {
+      stage.style.justifyContent = '';
+      singleBuildingLayoutActive = false;
+    }
+
     currentZoom = 1;
 
     updateDynamicPadding();
@@ -269,6 +275,74 @@ function fitToStage() {
 
     applyTransform();
     return;
+  }
+
+  /* SINGLE BUILDING: FIXED CANVAS, ALL DEVICES */
+
+  if (items.length === 1 && !isFullscreen) {
+    const item = items[0];
+    const img = item.querySelector('img');
+
+    if (!img || !img.naturalHeight || !img.naturalWidth) return;
+
+    singleBuildingLayoutActive = true;
+    stage.style.justifyContent = 'center';
+    stage.style.height = EMPTY_CANVAS_HEIGHT + 'px';
+    wrapper.style.height = EMPTY_CANVAS_HEIGHT + 'px';
+
+    const wrapperW = wrapper.clientWidth || 1;
+
+    const availableHeight =
+      (EMPTY_CANVAS_HEIGHT - STAGE_BORDER) /
+      (1 + CANVAS_TOP_MARGIN);
+
+    const availableWidth = Math.max(1, wrapperW - 65);
+
+    const originalHeight =
+      img.naturalHeight * Number(img.dataset.scale || 1);
+
+    const aspectRatio = img.naturalWidth / img.naturalHeight;
+
+    const fittedHeight = Math.min(
+      originalHeight,
+      availableHeight,
+      availableWidth / (aspectRatio + 0.15)
+    );
+
+    img.style.height = Math.max(1, fittedHeight) + 'px';
+    img.style.width = 'auto';
+
+    currentZoom = 1;
+
+    updateDynamicPadding();
+    updateBuildingUI();
+    updateStageHeight();
+    updateDimensionsCache();
+
+    panX = 0;
+    panY = 0;
+
+    applyTransform();
+    return;
+  }
+
+  /* RESTORE ORIGINAL LAYOUT WHEN THERE IS MORE THAN ONE */
+
+  if (singleBuildingLayoutActive) {
+    stage.style.justifyContent = '';
+
+    items.forEach(item => {
+      const img = item.querySelector('img');
+
+      if (!img || !img.naturalHeight) return;
+
+      img.style.height =
+        (img.naturalHeight * Number(img.dataset.scale || 1)) + 'px';
+
+      img.style.width = 'auto';
+    });
+
+    singleBuildingLayoutActive = false;
   }
 
   let zoom = 1;
