@@ -1,4 +1,3 @@
-
 const PIXELS_PER_METER = 10;
 const MIN_SCREEN_PADDING = 55;
 
@@ -1561,10 +1560,37 @@ async function exportComparison() {
       }
     });
 
+    /* CROP EMPTY SPACE FROM THE RIGHT */
+
+    const CROP_RIGHT_PX = 120;
+
+    const croppedCanvas = document.createElement('canvas');
+
+    croppedCanvas.width = Math.max(
+      1,
+      canvas.width - CROP_RIGHT_PX
+    );
+
+    croppedCanvas.height = canvas.height;
+
+    const ctx = croppedCanvas.getContext('2d');
+
+    ctx.drawImage(
+      canvas,
+      0,
+      0,
+      croppedCanvas.width,
+      croppedCanvas.height,
+      0,
+      0,
+      croppedCanvas.width,
+      croppedCanvas.height
+    );
+
     const link = document.createElement('a');
 
     link.download = 'building-comparison.png';
-    link.href = canvas.toDataURL('image/png');
+    link.href = croppedCanvas.toDataURL('image/png');
 
     document.body.appendChild(link);
     link.click();
