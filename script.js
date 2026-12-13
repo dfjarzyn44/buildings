@@ -766,6 +766,7 @@ function renderHeightGrid() {
   let mainInterval;
   let auxiliaryInterval;
   let maxGridValue;
+  let maxAuxiliaryValue;
   let pixelsPerUnit;
 
   if (unit === 'metric') {
@@ -782,6 +783,23 @@ function renderHeightGrid() {
       Math.floor(stageHeightMeters / mainInterval) * mainInterval;
 
     maxGridValue = Math.min(desiredTop, canvasTop);
+
+    maxAuxiliaryValue = maxGridValue;
+
+    if (singleBuildingMode && auxiliaryInterval > 0) {
+      const desiredAuxiliaryTop =
+        Math.ceil(comparisonHeightMeters / auxiliaryInterval) *
+        auxiliaryInterval;
+
+      const canvasAuxiliaryTop =
+        Math.floor(stageHeightMeters / auxiliaryInterval) *
+        auxiliaryInterval;
+
+      maxAuxiliaryValue = Math.min(
+        desiredAuxiliaryTop,
+        canvasAuxiliaryTop
+      );
+    }
 
   } else {
     const comparisonHeightFeet =
@@ -803,9 +821,13 @@ function renderHeightGrid() {
       Math.floor(stageHeightFeet / mainInterval) * mainInterval;
 
     maxGridValue = Math.min(desiredTop, canvasTop);
+    maxAuxiliaryValue = maxGridValue;
   }
 
-  if (!maxGridValue || maxGridValue <= 0) {
+  if (
+    (!maxGridValue || maxGridValue <= 0) &&
+    (!maxAuxiliaryValue || maxAuxiliaryValue <= 0)
+  ) {
     updateBuildingUI();
     return;
   }
@@ -813,7 +835,7 @@ function renderHeightGrid() {
   // Auxiliary lines: thin, subtle and without labels.
   for (
     let value = auxiliaryInterval;
-    value <= maxGridValue;
+    value <= maxAuxiliaryValue;
     value += auxiliaryInterval
   ) {
     if (value % mainInterval === 0) continue;
@@ -841,7 +863,9 @@ function renderHeightGrid() {
       overlay,
       value * pixelsPerUnit,
       label,
-      true
+      true,
+      false,
+      singleBuildingMode
     );
   }
 
@@ -856,7 +880,8 @@ function createGridLine(
   bottomPx,
   labelText,
   isMajor,
-  isAuxiliary = false
+  isAuxiliary = false,
+  singleBuildingMode = false
 ) {
   const line = document.createElement('div');
 
@@ -864,6 +889,10 @@ function createGridLine(
     `grid-line ${isMajor ? 'major' : 'minor'}`;
 
   line.style.bottom = `${bottomPx}px`;
+
+  if (singleBuildingMode && isMajor) {
+    line.style.borderTopWidth = '1px';
+  }
 
   if (isAuxiliary) {
     line.style.borderTop =
