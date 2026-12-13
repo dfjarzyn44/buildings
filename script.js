@@ -712,8 +712,43 @@ function renderHeightGrid() {
       Math.max(stage.clientWidth, visibleRightEdge) + 'px';
   }
 
-  const comparisonHeightMeters =
-    getMaxBuildingHeight() / PIXELS_PER_METER;
+  /* SPECIAL SCALE FOR ONE BUILDING IN NORMAL VIEW */
+
+  const singleBuildingMode =
+    singleBuildingLayoutActive &&
+    buildingCount === 1 &&
+    !isFullscreen;
+
+  let gridPixelsPerMeter = PIXELS_PER_METER;
+  let comparisonHeightMeters;
+
+  if (singleBuildingMode) {
+    const img = stage.querySelector('.building-item img');
+
+    if (img && img.naturalHeight) {
+      const scale = Number(img.dataset.scale || 1);
+      const originalHeight = img.naturalHeight * scale;
+      const displayedHeight = getBuildingHeight(img);
+
+      comparisonHeightMeters =
+        originalHeight / PIXELS_PER_METER;
+
+      if (comparisonHeightMeters > 0) {
+        gridPixelsPerMeter =
+          displayedHeight / comparisonHeightMeters;
+      } else {
+        comparisonHeightMeters =
+          getMaxBuildingHeight() / PIXELS_PER_METER;
+      }
+    } else {
+      comparisonHeightMeters =
+        getMaxBuildingHeight() / PIXELS_PER_METER;
+    }
+
+  } else {
+    comparisonHeightMeters =
+      getMaxBuildingHeight() / PIXELS_PER_METER;
+  }
 
   overlay.classList.toggle(
     'subtle-grid',
@@ -726,7 +761,7 @@ function renderHeightGrid() {
 
   const stageHeightMeters =
     (stage?.clientHeight || EMPTY_CANVAS_HEIGHT) /
-    PIXELS_PER_METER;
+    gridPixelsPerMeter;
 
   let mainInterval;
   let auxiliaryInterval;
@@ -738,7 +773,7 @@ function renderHeightGrid() {
 
     mainInterval = settings.main;
     auxiliaryInterval = settings.auxiliary;
-    pixelsPerUnit = PIXELS_PER_METER;
+    pixelsPerUnit = gridPixelsPerMeter;
 
     const desiredTop =
       Math.ceil(comparisonHeightMeters / mainInterval) * mainInterval;
@@ -759,7 +794,7 @@ function renderHeightGrid() {
 
     mainInterval = settings.main;
     auxiliaryInterval = settings.auxiliary;
-    pixelsPerUnit = 0.3048 * PIXELS_PER_METER;
+    pixelsPerUnit = 0.3048 * gridPixelsPerMeter;
 
     const desiredTop =
       Math.ceil(comparisonHeightFeet / mainInterval) * mainInterval;
