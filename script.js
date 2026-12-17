@@ -73,6 +73,7 @@ async function loadData() {
 
     buildingsData = await response.json();
 
+    populateCategoryFilter();
     renderGrid(buildingsData);
     initInteractions();
     renderComparisonTable();
@@ -1105,11 +1106,57 @@ function renderGrid(data) {
 }
 
 
-/* SEARCH */
+/* SEARCH, CATEGORY FILTER AND SORTING */
+
+function populateCategoryFilter() {
+  const select = document.getElementById('categoryFilter');
+  if (!select) return;
+
+  const currentValue = select.value || 'all';
+  const categories = [...new Set(
+    buildingsData.flatMap(building =>
+      Array.isArray(building.category) ? building.category : []
+    )
+  )].sort((a, b) => a.localeCompare(b));
+
+  select.innerHTML = '';
+
+  const allOption = document.createElement('option');
+  allOption.value = 'all';
+  allOption.textContent = 'All categories';
+  select.appendChild(allOption);
+
+  categories.forEach(category => {
+    const option = document.createElement('option');
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
+  });
+
+  select.value = categories.includes(currentValue)
+    ? currentValue
+    : 'all';
+}
 
 function setupFilters() {
   document.getElementById('searchInput')
     ?.addEventListener('input', filterData);
+
+  document.getElementById('categoryFilter')
+    ?.addEventListener('change', filterData);
+
+  document.getElementById('sortSelect')
+    ?.addEventListener('change', filterData);
+}
+
+function getSortableHeight(building) {
+  const raw = String(building.height_m ?? '');
+  const match = raw.match(/^\s*([\d,.]+)/);
+
+  if (!match) return 0;
+
+  const value = Number(match[1].replace(/,/g, ''));
+  return Number.isFinite(value) ? value : 0;
 }
 
 function filterData() {
@@ -1117,11 +1164,41 @@ function filterData() {
     document.getElementById('searchInput')?.value || ''
   ).toLowerCase();
 
-  const filtered = buildingsData.filter(b => {
-    return [b.name, b.city, b.country].some(value =>
+  const category =
+    document.getElementById('categoryFilter')?.value || 'all';
+
+  const sort =
+    document.getElementById('sortSelect')?.value || 'default';
+
+  let filtered = buildingsData.filter(b => {
+    const matchesSearch = [b.name, b.city, b.country].some(value =>
       (value || '').toLowerCase().includes(search)
     );
+
+    const categories = Array.isArray(b.category) ? b.category : [];
+    const matchesCategory =
+      category === 'all' || categories.includes(category);
+
+    return matchesSearch && matchesCategory;
   });
+
+  if (sort === 'height-desc') {
+    filtered = [...filtered].sort(
+      (a, b) => getSortableHeight(b) - getSortableHeight(a)
+    );
+  } else if (sort === 'height-asc') {
+    filtered = [...filtered].sort(
+      (a, b) => getSortableHeight(a) - getSortableHeight(b)
+    );
+  } else if (sort === 'name-asc') {
+    filtered = [...filtered].sort(
+      (a, b) => a.name.localeCompare(b.name)
+    );
+  } else if (sort === 'name-desc') {
+    filtered = [...filtered].sort(
+      (a, b) => b.name.localeCompare(a.name)
+    );
+  }
 
   renderGrid(filtered);
 }
@@ -1129,8 +1206,8 @@ function filterData() {
 
 /* TABLE: HEIGHT FORMATTING */
 
-function getTableHeight(building) {
-  const raw = String(building.height_m ?? '').trim();
+function formatHeightForSelectedUnit(rawHeight) {
+  const raw = String(rawHeight ?? '').trim();
 
   if (!raw || raw === 'N/A') {
     return 'N/A';
@@ -1170,6 +1247,10 @@ function getTableHeight(building) {
   }
 
   return metric || 'N/A';
+}
+
+function getTableHeight(building) {
+  return formatHeightForSelectedUnit(building.height_m);
 }
 
 
@@ -1262,12 +1343,29 @@ function renderComparisonTable() {
     buildingCell.appendChild(buildingInfo);
 
     const heightCell = document.createElement('td');
-
     heightCell.className = 'table-height';
-    heightCell.textContent = getTableHeight(building);
+
+    if (Array.isArray(building.height_history) &&
+        building.height_history.length) {
+      building.height_history.forEach(entry => {
+        const historyLine = document.createElement('div');
+        historyLine.className = 'history-entry';
+
+        if (entry.shown === true) {
+          historyLine.classList.add('shown');
+        }
+
+        const height = formatHeightForSelectedUnit(entry.height);
+        const period = entry.period ? ` (${entry.period})` : '';
+
+        historyLine.textContent = `${height}${period}`;
+        heightCell.appendChild(historyLine);
+      });
+    } else {
+      heightCell.textContent = getTableHeight(building);
+    }
 
     const yearCell = document.createElement('td');
-
     yearCell.textContent = getTableYear(building);
 
     row.appendChild(buildingCell);
