@@ -4,331 +4,399 @@
     "name": "Great Pyramid of Giza",
     "country": "Egypt",
     "city": "Giza",
-    "category": "Ancient Monuments",
-    "height_m": "146 m / 481 ft",
+    "category": ["Ancient Monuments"],
+    "height_m": "146.6 m / 481 ft",
     "year_built": "2560 BC",
     "thumbnail": "Mini/cheops-pyramid.mini.webp",
     "image_2d": "Buildings2D/cheops-pyramid.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1,
+    "height_history": [
+      {
+        "height": "146.6 m / 481 ft",
+        "period": "Originally",
+        "shown": true
+      },
+      {
+        "height": "138.5 m / 454 ft",
+        "period": "Present"
+      }
+    ]
   },
   {
     "id": "chrysler-building",
     "name": "Chrysler Building",
     "country": "United States",
     "city": "New York City",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "319 m / 1046 ft",
     "year_built": 1930,
     "thumbnail": "Mini/Chrysler-building.mini.webp",
     "image_2d": "Buildings2D/Chrysler-building.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "colosseum",
     "name": "Colosseum",
     "country": "Italy",
     "city": "Rome",
-    "category": "Ancient Monuments",
+    "category": ["Ancient Monuments"],
     "height_m": "48 m / 157 ft",
     "year_built": 80,
     "thumbnail": "Mini/Colloseum.mini.webp",
     "image_2d": "Buildings2D/Colloseum.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "eiffel-tower",
     "name": "Eiffel Tower",
     "country": "France",
     "city": "Paris",
-    "category": "Towers & Monuments",
-    "height_m": "300 m / 984 ft",
+    "category": ["Towers & Monuments"],
+    "height_m": "312 m / 1024 ft",
     "year_built": 1889,
     "thumbnail": "Mini/eiffel-tower.mini.webp",
     "image_2d": "Buildings2D/eiffel-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1,
+    "height_history": [
+      {
+        "height": "312 m / 1024 ft",
+        "period": "1889–1957",
+        "shown": true
+      },
+      {
+        "height": "320.75 m / 1052 ft",
+        "period": "1957–2000"
+      },
+      {
+        "height": "324 m / 1063 ft",
+        "period": "2000–2022"
+      },
+      {
+        "height": "330 m / 1083 ft",
+        "period": "2022–present"
+      }
+    ]
   },
   {
     "id": "empire-state-building",
     "name": "Empire State Building",
     "country": "United States",
     "city": "New York City",
-    "category": "Skyscrapers",
-    "height_m": "443 m / 1454 ft",
+    "category": ["Skyscrapers"],
+    "height_m": "443.2 m / 1454 ft",
     "year_built": 1931,
     "thumbnail": "Mini/empire-state-building.mini.webp",
     "image_2d": "Buildings2D/empire-state-building.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1,
+    "height_history": [
+      {
+        "height": "381 m / 1250 ft",
+        "period": "1931–1951"
+      },
+      {
+        "height": "448.7 m / 1472 ft",
+        "period": "1951–1984"
+      },
+      {
+        "height": "443.2 m / 1454 ft",
+        "period": "1984–present",
+        "shown": true
+      }
+    ]
   },
   {
     "id": "moscow-state-university",
     "name": "Main Building of Moscow State University",
     "country": "Russia",
     "city": "Moscow",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "240 m / 787 ft",
     "year_built": 1953,
     "thumbnail": "Mini/moscow-university.mini.webp",
     "image_2d": "Buildings2D/moscow-university.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "notre-dame",
     "name": "Notre-Dame Cathedral",
     "country": "France",
     "city": "Paris",
-    "category": "Cathedrals & Churches",
+    "category": ["Religious Buildings"],
     "height_m": "96 m / 226 ft",
     "year_built": 1345,
     "thumbnail": "Mini/Notredame.mini.webp",
     "image_2d": "Buildings2D/notredame.sideview.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "pkin",
     "name": "Palace of Culture and Science",
     "country": "Poland",
     "city": "Warsaw",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "237 m / 778 ft",
     "year_built": 1955,
     "thumbnail": "Mini/PKiN.mini.webp",
     "image_2d": "Buildings2D/PKiN.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1,
+    "height_history": [
+      {
+        "height": "230.68 m / 757 ft",
+        "period": "1955–1994"
+      },
+      {
+        "height": "237 m / 778 ft",
+        "period": "1994–present",
+        "shown": true
+      }
+    ]
   },
   {
     "id": "statue-of-liberty",
     "name": "Statue of Liberty",
     "country": "United States",
     "city": "New York City",
-    "category": "Towers & Monuments",
+    "category": ["Towers & Monuments", "Monuments"],
     "height_m": "93 m / 305 ft",
     "year_built": 1886,
     "thumbnail": "Mini/statue-of-liberty.mini.webp",
     "image_2d": "Buildings2D/statue-of-liberty.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "the-shard",
     "name": "The Shard",
     "country": "United Kingdom",
     "city": "London",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "310 m / 1017 ft",
     "year_built": 2012,
     "thumbnail": "Mini/the-shard.mini.webp",
     "image_2d": "Buildings2D/the-shard.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "white-house",
     "name": "The White House",
     "country": "United States",
     "city": "Washington, D.C.",
-    "category": "Government Buildings",
+    "category": ["Government Buildings"],
     "height_m": "21 m / 70 ft",
     "year_built": 1800,
     "thumbnail": "Mini/white-house.mini.webp",
     "image_2d": "Buildings2D/white-house.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "us-bank-tower",
     "name": "U.S. Bank Tower",
     "country": "United States",
     "city": "Los Angeles",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "310 m / 1018 ft",
     "year_built": 1989,
     "thumbnail": "Mini/us-bank-tower.mini.webp",
     "image_2d": "Buildings2D/us-bank-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "burj-khalifa",
     "name": "Burj Khalifa",
     "country": "United Arab Emirates",
     "city": "Dubai",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "828 m / 2717 ft",
     "year_built": 2010,
     "thumbnail": "Mini/burj-khalifa.mini.webp",
     "image_2d": "Buildings2D/burj-khalifa.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "willis-tower",
     "name": "Willis Tower",
     "country": "United States",
     "city": "Chicago",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "520 m / 1706 ft",
     "year_built": 1974,
     "thumbnail": "Mini/willis-tower.mini.webp",
     "image_2d": "Buildings2D/willis-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "taj-mahal",
     "name": "Taj Mahal",
     "country": "India",
     "city": "Agra",
-    "category": "Ancient Monuments",
+    "category": ["Monuments"],
     "height_m": "73 m / 240 ft",
     "year_built": 1653,
     "thumbnail": "Mini/taj-mahal.mini.webp",
     "image_2d": "Buildings2D/taj-mahal.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "cn-tower",
     "name": "CN Tower",
     "country": "Canada",
     "city": "Toronto",
-    "category": "Towers & Monuments",
+    "category": ["Towers & Monuments"],
     "height_m": "553 m / 1815 ft",
     "year_built": 1976,
     "thumbnail": "Mini/cn-tower.mini.webp",
     "image_2d": "Buildings2D/cn-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "wtc-one",
     "name": "One World Trade Center",
     "country": "United States",
     "city": "New York City",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "541 m / 1776 ft",
     "year_built": 2014,
     "thumbnail": "Mini/wtc-one.mini.webp",
     "image_2d": "Buildings2D/wtc-one.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "salesforce-tower",
     "name": "Salesforce Tower",
     "country": "United States",
     "city": "San Francisco",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "326.1 m / 1070 ft",
     "year_built": 2018,
     "thumbnail": "Mini/salesforce-tower.mini.webp",
     "image_2d": "Buildings2D/salesforce-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "burj-al-arab",
     "name": "Burj Al Arab",
     "country": "United Arab Emirates",
     "city": "Dubai",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers", "Hotels"],
     "height_m": "321 m / 1053 ft",
     "year_built": 1999,
     "thumbnail": "Mini/burj-al-arab.mini.webp",
     "image_2d": "Buildings2D/burj-al-arab.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "shanghai-tower",
     "name": "Shanghai Tower",
     "country": "China",
     "city": "Shanghai",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "632 m / 2073 ft",
     "year_built": 2015,
     "thumbnail": "Mini/shanghai-tower.mini.webp",
     "image_2d": "Buildings2D/shanghai-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "varso-tower",
     "name": "Varso Tower",
     "country": "Poland",
     "city": "Warsaw",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "310 m / 1017 ft",
     "year_built": 2022,
     "thumbnail": "Mini/varso-tower.mini.webp",
     "image_2d": "Buildings2D/varso-tower.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "la-sagrada-familia",
     "name": "Sagrada Família",
     "country": "Spain",
     "city": "Barcelona",
-    "category": "Religious Architecture",
+    "category": ["Religious Buildings", "Modern Architecture"],
     "height_m": "172.5 m / 566 ft",
     "year_built": "1882-2026",
     "thumbnail": "Mini/la-sagrada-familia.mini.webp",
     "image_2d": "Buildings2D/la-sagrada-familia.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1,
+    "height_history": [
+      {
+        "height": "162.91 m / 534 ft",
+        "period": "2025–2026"
+      },
+      {
+        "height": "172.5 m / 566 ft",
+        "period": "2026–present",
+        "shown": true
+      }
+    ]
   },
   {
     "id": "abraj-al-bait",
     "name": "Makkah Clock Tower",
     "country": "Saudi Arabia",
     "city": "Mecca",
-    "category": "Skyscrapers & Hotels",
+    "category": ["Skyscrapers", "Hotels"],
     "height_m": "601 m / 1972 ft",
     "year_built": 2012,
     "thumbnail": "Mini/abraj-al-bait.mini.webp",
     "image_2d": "Buildings2D/abraj-al-bait.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "merdeka-118",
     "name": "Merdeka 118",
     "country": "Malaysia",
     "city": "Kuala Lumpur",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "678.9 m / 2227 ft",
     "year_built": 2023,
     "thumbnail": "Mini/merdeka-118.mini.webp",
     "image_2d": "Buildings2D/merdeka-118.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "shanghai-world-financial-center",
     "name": "Shanghai World Financial Center",
     "country": "China",
     "city": "Shanghai",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "492 m / 1614 ft",
     "year_built": 2008,
     "thumbnail": "Mini/shanghai-world-financial-center.mini.webp",
     "image_2d": "Buildings2D/shanghai-world-financial-center.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "taipei-101",
     "name": "Taipei 101",
     "country": "Taiwan",
     "city": "Taipei",
-    "category": "Skyscrapers",
+    "category": ["Skyscrapers"],
     "height_m": "508 m / 1667 ft",
     "year_built": 2004,
     "thumbnail": "Mini/taipei-101.mini.webp",
     "image_2d": "Buildings2D/taipei-101.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "leaning-tower-of-pisa",
     "name": "Leaning Tower of Pisa",
     "country": "Italy",
     "city": "Pisa",
-    "category": "Medieval Architecture",
-    "height_m": "58.4 m / 192 ft (55.8 m / 183 ft)",
+    "category": ["Medieval Architecture", "Towers & Monuments"],
+    "height_m": "56.67 m / 186 ft (approx. 56.8 m / 186 ft)",
     "year_built": 1372,
     "thumbnail": "Mini/pisa-tower.mini.webp",
     "image_2d": "Buildings2D/pisa-tower.webp",
-    "scale_multiplier": 0.5
+    "scale_multiplier": 0.5,
+    "height_note": "The value in parentheses is the approximate length along the leaning structure, as if it were straightened."
   },
   {
     "id": "rio-christ-statue",
     "name": "Christ the Redeemer",
     "country": "Brazil",
     "city": "Rio de Janeiro",
-    "category": "Monuments",
+    "category": ["Monuments"],
     "height_m": "38 m / 125 ft",
     "year_built": "1931",
     "thumbnail": "Mini/rio-christ-statue.mini.webp",
@@ -340,43 +408,43 @@
     "name": "Sydney Opera House",
     "country": "Australia",
     "city": "Sydney",
-    "category": "Modern Architecture",
+    "category": ["Modern Architecture"],
     "height_m": "65 m / 213 ft",
     "year_built": "1973",
     "thumbnail": "Mini/sydney-opera-house.mini.webp",
     "image_2d": "Buildings2D/sydney-opera-house.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
-  "id": "st-basils-cathedral",
-  "name": "Saint Basil's Cathedral",
-  "country": "Russia",
-  "city": "Moscow",
-  "category": "Churches & Cathedrals",
-  "height_m": "65 m / 213 ft",
-  "year_built": 1561,
-  "thumbnail": "Mini/st-basils-cathedral.mini.webp",
-  "image_2d": "Buildings2D/st-basils-cathedral.webp",
-  "scale_multiplier": 0.5
-},
+    "id": "st-basils-cathedral",
+    "name": "Saint Basil's Cathedral",
+    "country": "Russia",
+    "city": "Moscow",
+    "category": ["Religious Buildings", "Medieval Architecture"],
+    "height_m": "65 m / 213 ft",
+    "year_built": 1561,
+    "thumbnail": "Mini/st-basils-cathedral.mini.webp",
+    "image_2d": "Buildings2D/st-basils-cathedral.webp",
+    "scale_multiplier": 0.5
+  },
   {
     "id": "cologne-cathedral",
     "name": "Cologne Cathedral",
     "country": "Germany",
     "city": "Cologne",
-    "category": "Cathedrals & Churches",
+    "category": ["Religious Buildings", "Medieval Architecture"],
     "height_m": "157 m / 515 ft",
     "year_built": 1880,
     "thumbnail": "Mini/cologne-cathedral.mini.webp",
     "image_2d": "Buildings2D/cologne-cathedral.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "stonehenge",
     "name": "Stonehenge",
     "country": "United Kingdom",
     "city": "Wiltshire",
-    "category": "Ancient Monuments",
+    "category": ["Ancient Monuments"],
     "height_m": "7.3 m / 24 ft",
     "year_built": "2500 BC",
     "thumbnail": "Mini/stonehenge.mini.webp",
@@ -388,24 +456,23 @@
     "name": "Seville Cathedral",
     "country": "Spain",
     "city": "Seville",
-    "category": "Cathedrals & Churches",
+    "category": ["Religious Buildings"],
     "height_m": "105 m / 344 ft",
     "year_built": 1507,
     "thumbnail": "Mini/seville-cathedral.mini.webp",
     "image_2d": "Buildings2D/seville-cathedral.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   },
   {
     "id": "westminster-abbey",
     "name": "Westminster Abbey",
     "country": "United Kingdom",
     "city": "London",
-    "category": "Cathedrals & Churches",
+    "category": ["Religious Buildings", "Medieval Architecture"],
     "height_m": "69 m / 225 ft",
     "year_built": 1245,
     "thumbnail": "Mini/westminster-abbey.mini.webp",
     "image_2d": "Buildings2D/westminster-abbey.webp",
-    "scale_multiplier": 1.0
+    "scale_multiplier": 1
   }
-
 ]
