@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +16,25 @@
       id="searchInput"
       placeholder="Search by building, city or country..."
     >
+
+    <div class="filter-row">
+      <select id="categoryFilter" aria-label="Filter by category">
+        <option value="all">All categories</option>
+      </select>
+
+      <select id="sortSelect" aria-label="Sort buildings">
+        <option value="default">Default order</option>
+        <option value="height-desc">Height: highest first</option>
+        <option value="height-asc">Height: lowest first</option>
+        <option value="name-asc">Name: A–Z</option>
+        <option value="name-desc">Name: Z–A</option>
+      </select>
+    </div>
   </div>
+
+  <p class="height-history-notice">
+    Building heights may have changed over time. The version shown may not reflect the current height. See the table for known historical heights.
+  </p>
 
   <div class="grid" id="buildingsGrid"></div>
 
