@@ -402,6 +402,12 @@ button:disabled {
   box-sizing: border-box;
 }
 
+/* Keep table headings centered, but align row contents from the top.
+   Rows with height history can be much taller than the other cells. */
+#comparisonTable td {
+  vertical-align: top;
+}
+
 #comparisonTable th {
   background: #f1f1f1;
   font-weight: bold;
@@ -421,7 +427,7 @@ button:disabled {
 
 #comparisonTable .building-cell {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
   min-width: 0;
 }
