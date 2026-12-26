@@ -1339,8 +1339,11 @@ function renderComparisonTable() {
       buildingInfo.appendChild(locationElement);
     }
 
-    buildingCell.appendChild(thumbnail);
-    buildingCell.appendChild(buildingInfo);
+    const buildingContent = document.createElement('div');
+    buildingContent.className = 'building-content';
+    buildingContent.appendChild(thumbnail);
+    buildingContent.appendChild(buildingInfo);
+    buildingCell.appendChild(buildingContent);
 
     const heightCell = document.createElement('td');
     heightCell.className = 'table-height';
@@ -1454,7 +1457,7 @@ async function exportComparison() {
         font-size: 13px !important;
       }
 
-      [data-export-copy="true"] #comparisonTable .building-cell {
+      [data-export-copy="true"] #comparisonTable .building-content {
         gap: 9px !important;
       }
 
