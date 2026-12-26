@@ -425,7 +425,14 @@ button:disabled {
   width: 20%;
 }
 
+/* The TD itself remains a native table cell.
+   Flexbox is used only inside it for the thumbnail and building info. */
 #comparisonTable .building-cell {
+  min-width: 0;
+  vertical-align: top;
+}
+
+#comparisonTable .building-content {
   display: flex;
   align-items: flex-start;
   gap: 9px;
@@ -548,7 +555,7 @@ button:disabled {
     font-size: 9px;
   }
 
-  #comparisonTable .building-cell {
+  #comparisonTable .building-content {
     gap: 5px;
   }
 
