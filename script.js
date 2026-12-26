@@ -61,6 +61,64 @@ function updateDynamicPadding() {
 }
 
 
+
+/* URL STATE */
+
+function syncUrlState() {
+  const params = new URLSearchParams(window.location.search);
+  ['buildings', 'lang', 'grid', 'units', 'table'].forEach(key => params.delete(key));
+  const language = document.documentElement.lang?.trim().toLowerCase() || 'en';
+  if (language !== 'en') params.set('lang', language);
+  const gridCheckbox = document.getElementById('showGridCheckbox');
+  if (gridCheckbox && !gridCheckbox.checked) params.set('grid', '0');
+  const selectedUnit = document.querySelector('input[name="gridUnit"]:checked')?.value || 'metric';
+  if (selectedUnit === 'imperial') params.set('units', 'imperial');
+  const detailsCheckbox = document.getElementById('showDetailsCheckbox');
+  if (detailsCheckbox?.checked) params.set('table', '1');
+  if (addedBuildings.size) params.set('buildings', Array.from(addedBuildings).join(','));
+  const query = params.toString();
+  const newUrl = query
+    ? `${window.location.pathname}?${query}${window.location.hash}`
+    : `${window.location.pathname}${window.location.hash}`;
+  window.history.replaceState({}, '', newUrl);
+}
+
+function applyUrlSettings() {
+  const params = new URLSearchParams(window.location.search);
+  const language = params.get('lang') || 'en';
+  document.documentElement.lang = language;
+  const gridCheckbox = document.getElementById('showGridCheckbox');
+  if (gridCheckbox) gridCheckbox.checked = params.get('grid') !== '0';
+  const selectedUnit = params.get('units') === 'imperial' ? 'imperial' : 'metric';
+  document.querySelectorAll('input[name="gridUnit"]').forEach(radio => {
+    radio.checked = radio.value === selectedUnit;
+  });
+  const detailsCheckbox = document.getElementById('showDetailsCheckbox');
+  if (detailsCheckbox) detailsCheckbox.checked = params.get('table') === '1';
+  toggleGridControls();
+  renderComparisonTable();
+}
+
+function restoreBuildingsFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const requestedIds = (params.get('buildings') || '').split(',').map(id => id.trim()).filter(Boolean);
+  document.querySelectorAll('#stage .building-item').forEach(item => item.remove());
+  addedBuildings.clear();
+  requestedIds.forEach(id => {
+    const building = buildingsData.find(item => item.id === id);
+    if (building && !addedBuildings.has(building.id)) addToStage(building, false);
+  });
+  filterData();
+  renderComparisonTable();
+  fitToStage();
+}
+
+function restoreStateFromUrl() {
+  applyUrlSettings();
+  restoreBuildingsFromUrl();
+}
+
+
 /* LOAD JSON */
 
 async function loadData() {
@@ -74,8 +132,10 @@ async function loadData() {
     buildingsData = await response.json();
 
     populateCategoryFilter();
-    renderGrid(buildingsData);
+    applyUrlSettings();
     initInteractions();
+    restoreBuildingsFromUrl();
+    filterData();
     renderComparisonTable();
     fitToStage();
 
@@ -420,6 +480,7 @@ function initInteractions() {
   if (detailsCheckbox) {
     detailsCheckbox.addEventListener('change', () => {
       renderComparisonTable();
+      syncUrlState();
     });
   }
 
@@ -427,12 +488,10 @@ function initInteractions() {
     document.getElementById('showGridCheckbox');
 
   if (gridCheckbox) {
-    gridCheckbox.checked = true;
-
-    gridCheckbox.addEventListener(
-      'change',
-      toggleGridControls
-    );
+    gridCheckbox.addEventListener('change', () => {
+      toggleGridControls();
+      syncUrlState();
+    });
   }
 
   document.querySelectorAll(
@@ -441,6 +500,7 @@ function initInteractions() {
     radio.addEventListener('change', () => {
       renderHeightGrid();
       renderComparisonTable();
+      syncUrlState();
     });
   });
 
@@ -652,6 +712,7 @@ function initInteractions() {
   });
 
   window.addEventListener('resize', fitToStage);
+  window.addEventListener('popstate', restoreStateFromUrl);
 }
 
 
@@ -955,90 +1016,65 @@ function toggleGridControls() {
 /* CLEAR CANVAS */
 
 function clearStage() {
-  document.querySelectorAll(
-    '#stage .building-item'
-  ).forEach(item => item.remove());
-
+  document.querySelectorAll('#stage .building-item').forEach(item => item.remove());
   addedBuildings.clear();
-
   filterData();
   renderComparisonTable();
   fitToStage();
+  syncUrlState();
 }
 
 
 /* REMOVE BUILDING */
 
-function removeBuilding(name) {
-  addedBuildings.delete(name);
-
-  document.querySelectorAll(
-    '#stage .building-item'
-  ).forEach(item => {
-    if (item.dataset.name === name) {
-      item.remove();
-    }
+function removeBuilding(id) {
+  addedBuildings.delete(id);
+  document.querySelectorAll('#stage .building-item').forEach(item => {
+    if (item.dataset.id === id) item.remove();
   });
-
   filterData();
   renderComparisonTable();
   fitToStage();
+  syncUrlState();
 }
 
 
 /* ADD BUILDING */
 
-function addToStage(building) {
-  if (addedBuildings.has(building.name)) return;
-
-  addedBuildings.add(building.name);
-
+function addToStage(building, updateUrl = true) {
+  if (!building.id || addedBuildings.has(building.id)) return;
+  addedBuildings.add(building.id);
   const stage = document.getElementById('stage');
   const item = document.createElement('div');
-
   item.className = 'building-item';
+  item.dataset.id = building.id;
   item.dataset.name = building.name;
-
   const img = document.createElement('img');
-
   img.src = building.image_2d;
   img.alt = building.name;
-
-  const scale = building.scale_multiplier != null
-    ? Number(building.scale_multiplier)
-    : 1;
-
-  img.dataset.scale = String(
-    Number.isFinite(scale) && scale > 0 ? scale : 1
-  );
-
+  const scale = building.scale_multiplier != null ? Number(building.scale_multiplier) : 1;
+  img.dataset.scale = String(Number.isFinite(scale) && scale > 0 ? scale : 1);
   item.appendChild(img);
   stage.appendChild(item);
-
   const ready = () => {
-    img.style.height =
-      `${img.naturalHeight * Number(img.dataset.scale)}px`;
-
+    img.style.height = `${img.naturalHeight * Number(img.dataset.scale)}px`;
     img.style.width = 'auto';
     img.style.transformOrigin = 'bottom center';
-
     fitToStage();
   };
-
   if (img.complete && img.naturalHeight) {
     requestAnimationFrame(ready);
   } else {
     img.onload = ready;
-
     img.onerror = () => {
       console.error('Image loading error:', img.src);
       fitToStage();
     };
   }
-
   filterData();
   renderComparisonTable();
   fitToStage();
+  if (updateUrl) syncUrlState();
 }
 
 
@@ -1052,7 +1088,7 @@ function renderGrid(data) {
   grid.innerHTML = '';
 
   data.forEach(b => {
-    const added = addedBuildings.has(b.name);
+    const added = addedBuildings.has(b.id);
 
     const card = document.createElement('div');
 
@@ -1094,8 +1130,8 @@ function renderGrid(data) {
     }
 
     card.onclick = () => {
-      if (addedBuildings.has(b.name)) {
-        removeBuilding(b.name);
+      if (addedBuildings.has(b.id)) {
+        removeBuilding(b.id);
       } else {
         addToStage(b);
       }
@@ -1290,13 +1326,13 @@ function renderComparisonTable() {
 
   if (!checkbox.checked) return;
 
-  const selectedNames = Array.from(
+  const selectedIds = Array.from(
     document.querySelectorAll('#stage .building-item')
-  ).map(item => item.dataset.name);
+  ).map(item => item.dataset.id);
 
-  selectedNames.forEach(name => {
+  selectedIds.forEach(id => {
     const building = buildingsData.find(
-      item => item.name === name
+      item => item.id === id
     );
 
     if (!building) return;
